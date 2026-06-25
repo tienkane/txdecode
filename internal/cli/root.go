@@ -107,4 +107,8 @@ func init() {
 	f.BoolVar(&flagCalldata, "calldata", false, "treat the input as raw calldata even if it looks like a tx hash")
 
 	rootCmd.AddCommand(versionCmd)
+
+	// Enable the --version flag (alongside the `version` subcommand).
+	rootCmd.Version = version
+	rootCmd.SetVersionTemplate("{{.Name}} {{.Version}} (commit " + commit + ", built " + date + ")\n")
 }

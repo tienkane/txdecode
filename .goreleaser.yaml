@@ -1,0 +1,81 @@
+# GoReleaser v2 — https://goreleaser.com
+version: 2
+
+project_name: txdecode
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: txdecode
+    main: .
+    binary: txdecode
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X github.com/tienkane/txdecode/internal/cli.version={{.Version}}
+      - -X github.com/tienkane/txdecode/internal/cli.commit={{.Commit}}
+      - -X github.com/tienkane/txdecode/internal/cli.date={{.Date}}
+
+archives:
+  - id: txdecode
+    formats: ["tar.gz"]
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    format_overrides:
+      - goos: windows
+        formats: ["zip"]
+    files:
+      - README.md
+      - LICENSE
+
+checksum:
+  name_template: "checksums.txt"
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+
+# Homebrew via cask, into the shared tienkane/homebrew-tap. CLI binaries are
+# unsigned, so strip the macOS quarantine attribute on install.
+homebrew_casks:
+  - name: txdecode
+    binaries:
+      - txdecode
+    homepage: "https://github.com/tienkane/txdecode"
+    description: "Decode a transaction's calldata and flag dangerous operations"
+    license: "MIT"
+    repository:
+      owner: tienkane
+      name: homebrew-tap
+      branch: main
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    directory: Casks
+    hooks:
+      post:
+        install: |
+          if OS.mac?
+            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/txdecode"]
+          end
+
+release:
+  github:
+    owner: tienkane
+    name: txdecode

@@ -1,0 +1,10 @@
+# Build output
+/txdecode
+/dist/
+
+# Editor / OS
+.DS_Store
+*.swp
+
+# Local env
+.env
